@@ -1,0 +1,394 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+  font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#video-landing,
+#video-juego,
+#video-final {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  object-fit: cover;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+#video-landing {
+  z-index: 2;
+  cursor: pointer;
+}
+
+#video-landing.oculto {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#video-juego {
+  z-index: 1;
+  opacity: 0;
+}
+
+#video-juego.visible {
+  opacity: 1;
+}
+
+#video-juego.oculto {
+  opacity: 0;
+}
+
+#video-final {
+  z-index: 0;
+  opacity: 0;
+}
+
+#video-final.visible {
+  opacity: 1;
+}
+
+/* Canvas de partículas a pantalla completa */
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Capa del minijuego */
+#juego-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.52) 85%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  will-change: opacity, transform;
+}
+
+#juego-overlay.visible {
+  display: flex;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#juego-overlay.salir {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* HUD */
+#juego-hud {
+  position: fixed;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #fff;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.3s ease;
+}
+
+#juego-overlay.finalizando #juego-hud {
+  opacity: 0;
+}
+
+#juego-titulo {
+  margin: 0 0 10px;
+  font-size: clamp(1rem, 3.8vw, 1.35rem);
+  font-weight: bold;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+#juego-progreso {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 5px 18px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  border: 1.5px solid rgba(255, 224, 138, 0.75);
+  color: #ffe08a;
+  font-size: 1.05rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+}
+
+#barra-energia {
+  width: min(240px, 72vw);
+  height: 12px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+
+#barra-relleno {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff5e62, #ffbe3b, #fff5c2);
+  transform-origin: left center;
+  transition: width 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Contenedor de la caja + anillo de aura */
+#escena-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#aura-anillo {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 218, 121, 0.85);
+  opacity: 0;
+  transform: scale(0.7);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Botón del regalo */
+#regalo-juego {
+  position: relative;
+  border: 0;
+  padding: 20px;
+  background: transparent;
+  cursor: pointer;
+  z-index: 4;
+  transform: scale(var(--escala, 1));
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+#regalo-juego.bloqueado {
+  cursor: default;
+  pointer-events: none;
+}
+
+.regalo-escena {
+  position: relative;
+  display: block;
+  width: 170px;
+  height: 162px;
+  will-change: transform;
+}
+
+/* Sombra ligera en el suelo (sin usar filter: drop-shadow) */
+.sombra-suelo {
+  position: absolute;
+  bottom: -10px;
+  left: 18px;
+  width: 134px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 72%);
+  z-index: 0;
+}
+
+.luz-interior {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff9dd 0%, #ffd36e 40%, rgba(255, 211, 110, 0) 74%);
+  transform: translateX(-50%) scale(var(--brillo, 0));
+  opacity: var(--brillo-opacidad, 0);
+  transition: transform 0.16s ease, opacity 0.16s ease;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+}
+
+.caja {
+  position: absolute;
+  bottom: 0;
+  left: 13px;
+  width: 144px;
+  height: 96px;
+  border-radius: 6px 6px 12px 12px;
+  background: linear-gradient(135deg, #df454c 0%, #b3262e 60%, #86171e 100%);
+  box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.28),
+              inset 0 2px 5px rgba(255, 255, 255, 0.22);
+  z-index: 1;
+  overflow: hidden;
+}
+
+.caja::before {
+  position: absolute;
+  inset: 0 auto 0 60px;
+  width: 24px;
+  background: linear-gradient(90deg, #e5b34c, #fae098, #d9a038);
+  content: "";
+}
+
+.caja::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent);
+  content: "";
+}
+
+.tapa-grupo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: center 65px;
+  will-change: transform, opacity;
+}
+
+.tapa {
+  position: absolute;
+  top: 40px;
+  left: 5px;
+  width: 160px;
+  height: 31px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #ef5a5e 0%, #c9343c 70%, #9c1e25 100%);
+  box-shadow: 0 7px 14px rgba(0, 0, 0, 0.32),
+              inset 0 2px 4px rgba(255, 255, 255, 0.32);
+  overflow: hidden;
+}
+
+.tapa::before {
+  position: absolute;
+  top: 0;
+  left: 68px;
+  width: 24px;
+  height: 100%;
+  background: linear-gradient(90deg, #e5b34c, #fae098, #d9a038);
+  content: "";
+}
+
+.lazo {
+  position: absolute;
+  z-index: 3;
+  top: 11px;
+  left: 61px;
+  width: 48px;
+  height: 33px;
+  border: 8px solid #f6d57f;
+  border-radius: 50% 50% 10% 50%;
+  transform: rotate(-22deg);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.6);
+}
+
+.lazo::after {
+  position: absolute;
+  top: -8px;
+  left: 21px;
+  width: 48px;
+  height: 33px;
+  border: 8px solid #f6d57f;
+  border-radius: 50% 50% 50% 10%;
+  content: "";
+  transform: rotate(44deg);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.6);
+}
+
+/* Destello dorado */
+#destello {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: radial-gradient(circle at center, #fff9dd 0%, #ffd27d 38%, rgba(255, 190, 90, 0) 72%);
+  opacity: 0;
+  transform: scale(0.2);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+#destello.activo {
+  animation: destello-oro 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes destello-oro {
+  0% { opacity: 0; transform: scale(0.3); }
+  30% { opacity: 0.95; transform: scale(2.4); }
+  100% { opacity: 0; transform: scale(3.2); }
+}
+
+/* Mensaje final */
+#mensaje {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 32px 24px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.62));
+  color: #fff;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+
+#mensaje.visible {
+  opacity: 1;
+}
+
+#mensaje-texto {
+  width: min(760px, 100%);
+  margin: auto;
+  font-size: clamp(1.05rem, 3.2vw, 1.55rem);
+  line-height: 1.95;
+  letter-spacing: 0.03em;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+}
+
+#mensaje-texto p {
+  margin: 0 0 1.15em;
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+#mensaje.visible #mensaje-texto p {
+  animation: aparecer-linea 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#mensaje.visible #mensaje-texto p:nth-child(1) { animation-delay: 0.25s; }
+#mensaje.visible #mensaje-texto p:nth-child(2) { animation-delay: 1.0s; }
+#mensaje.visible #mensaje-texto p:nth-child(3) { animation-delay: 1.75s; }
+#mensaje.visible #mensaje-texto p:nth-child(4) { animation-delay: 2.6s; }
+#mensaje.visible #mensaje-texto p:nth-child(5) { animation-delay: 3.45s; }
+#mensaje.visible #mensaje-texto p:nth-child(6) { animation-delay: 4.3s; }
+
+@keyframes aparecer-linea {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

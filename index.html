@@ -2,389 +2,52 @@
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>给博乐的礼物</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      overflow: hidden;
-      background: #000;
-    }
-
-    #video,
-    #video-final {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      object-fit: cover;
-      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-                  filter 0.8s ease;
-    }
-
-    #video.desenfocado {
-      filter: blur(8px) brightness(0.65);
-    }
-
-    #video.oculto {
-      opacity: 0;
-    }
-
-    #video-final {
-      z-index: 0;
-      opacity: 0;
-    }
-
-    #video-final.visible {
-      opacity: 1;
-    }
-
-    /* Capa del regalo */
-    #regalo {
-      position: fixed;
-      inset: 0;
-      z-index: 3;
-      display: grid;
-      width: 100%;
-      height: 100%;
-      place-content: center;
-      justify-items: center;
-      gap: 24px;
-      border: 0;
-      padding: 24px;
-      background: radial-gradient(circle at center, rgba(255, 215, 130, 0.14), rgba(0, 0, 0, 0.55) 70%);
-      color: #fff;
-      font: inherit;
-      cursor: pointer;
-      visibility: hidden;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.6s ease;
-    }
-
-    #regalo.aparecer {
-      visibility: visible;
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    #regalo.salir {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.7s ease;
-    }
-
-    /* Destello dorado que llena la pantalla al abrirse */
-    #destello {
-      position: fixed;
-      inset: 0;
-      z-index: 4;
-      background: radial-gradient(circle at center, #fff7d6 0%, #ffd27d 35%, rgba(255, 190, 90, 0) 72%);
-      opacity: 0;
-      transform: scale(0.2);
-      pointer-events: none;
-    }
-
-    #destello.activo {
-      animation: destello-oro 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Escena de la caja */
-    .regalo-escena {
-      position: relative;
-      display: block;
-      width: 200px;
-      height: 190px;
-      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.55));
-    }
-
-    #regalo.aparecer .regalo-escena {
-      animation:
-        regalo-entra 0.65s cubic-bezier(0.22, 1, 0.36, 1) both,
-        regalo-flota 2.6s ease-in-out 0.65s infinite;
-    }
-
-    /* Halo de luz que sale de dentro de la caja */
-    .luz-interior {
-      position: absolute;
-      bottom: 85px;
-      left: 50%;
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #fff8d9 0%, #ffd36e 40%, rgba(255, 211, 110, 0) 75%);
-      transform: translateX(-50%) scale(0);
-      opacity: 0;
-      z-index: 0;
-    }
-
-    .caja {
-      position: absolute;
-      bottom: 0;
-      left: 16px;
-      width: 168px;
-      height: 112px;
-      border-radius: 6px 6px 14px 14px;
-      background: linear-gradient(135deg, #d8434a 0%, #b3262e 60%, #8f1b22 100%);
-      box-shadow: inset 0 -10px 20px rgba(0, 0, 0, 0.25),
-                  inset 0 2px 6px rgba(255, 255, 255, 0.2);
-      z-index: 1;
-      overflow: hidden;
-    }
-
-    .caja::before {
-      position: absolute;
-      inset: 0 auto 0 70px;
-      width: 28px;
-      background: linear-gradient(90deg, #e5b34c, #fae098, #d9a038);
-      content: "";
-      box-shadow: 0 0 12px rgba(0, 0, 0, 0.2);
-    }
-
-    /* Sombra sutil debajo de la tapa */
-    .caja::after {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 10px;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), transparent);
-      content: "";
-    }
-
-    .tapa-grupo {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      transform-origin: center 75px;
-    }
-
-    .tapa {
-      position: absolute;
-      top: 48px;
-      left: 6px;
-      width: 188px;
-      height: 36px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #eb575b 0%, #c9343c 70%, #a52229 100%);
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35),
-                  inset 0 2px 4px rgba(255, 255, 255, 0.3);
-      overflow: hidden;
-    }
-
-    .tapa::before {
-      position: absolute;
-      top: 0;
-      left: 80px;
-      width: 28px;
-      height: 100%;
-      background: linear-gradient(90deg, #e5b34c, #fae098, #d9a038);
-      content: "";
-    }
-
-    .lazo {
-      position: absolute;
-      z-index: 3;
-      top: 14px;
-      left: 72px;
-      width: 56px;
-      height: 38px;
-      border: 9px solid #f6d57f;
-      border-radius: 50% 50% 10% 50%;
-      transform: rotate(-22deg);
-      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.6),
-                  0 4px 10px rgba(0, 0, 0, 0.25);
-    }
-
-    .lazo::after {
-      position: absolute;
-      top: -9px;
-      left: 24px;
-      width: 56px;
-      height: 38px;
-      border: 9px solid #f6d57f;
-      border-radius: 50% 50% 50% 10%;
-      content: "";
-      transform: rotate(44deg);
-      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.6),
-                  0 4px 10px rgba(0, 0, 0, 0.25);
-    }
-
-    /* Animaciones al abrir */
-    #regalo.abriendo .regalo-escena {
-      animation: anticipacion-caja 0.55s ease-in-out forwards;
-    }
-
-    #regalo.abriendo .tapa-grupo {
-      animation: volar-tapa 1s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
-    }
-
-    #regalo.abriendo .luz-interior {
-      animation: explotar-luz 0.9s ease-out 0.48s forwards;
-    }
-
-    /* Chispas / partículas */
-    .particula {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #ffe08a;
-      pointer-events: none;
-      z-index: 5;
-      box-shadow: 0 0 10px #ffd26a;
-      animation: volar-particula var(--dur) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes regalo-entra {
-      from { opacity: 0; transform: scale(0.6) translateY(36px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    @keyframes regalo-flota {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    @keyframes anticipacion-caja {
-      0% { transform: scale(1) rotate(0deg); }
-      20% { transform: scale(1.03, 0.96) rotate(-4deg); }
-      40% { transform: scale(0.98, 1.04) rotate(4deg); }
-      60% { transform: scale(1.04, 0.94) rotate(-3deg); }
-      80% { transform: scale(0.97, 1.06) rotate(2deg); }
-      100% { transform: scale(1.08, 0.95) rotate(0deg); }
-    }
-
-    @keyframes volar-tapa {
-      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-      100% { transform: translate(45px, -190px) rotate(28deg) scale(1.1); opacity: 0; }
-    }
-
-    @keyframes explotar-luz {
-      0% { transform: translateX(-50%) scale(0.2); opacity: 0; }
-      40% { opacity: 1; }
-      100% { transform: translateX(-50%) scale(3.5); opacity: 0; }
-    }
-
-    @keyframes destello-oro {
-      0% { opacity: 0; transform: scale(0.3); }
-      35% { opacity: 0.95; transform: scale(2.2); }
-      100% { opacity: 0; transform: scale(3); }
-    }
-
-    @keyframes volar-particula {
-      0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2);
-      }
-    }
-
-    /* Mensaje final */
-    #mensaje {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow-y: auto;
-      padding: 32px 24px;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.55));
-      color: #fff;
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 1s ease;
-    }
-
-    #mensaje.visible {
-      opacity: 1;
-    }
-
-    #mensaje-texto {
-      width: min(760px, 100%);
-      margin: auto;
-      font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-      font-size: clamp(1.05rem, 3.2vw, 1.55rem);
-      line-height: 1.95;
-      letter-spacing: 0.03em;
-      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
-    }
-
-    #mensaje-texto p {
-      margin: 0 0 1.15em;
-      opacity: 0;
-      transform: translateY(16px);
-      filter: blur(4px);
-    }
-
-    #mensaje.visible #mensaje-texto p {
-      animation: aparecer-linea 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    #mensaje.visible #mensaje-texto p:nth-child(1) { animation-delay: 0.25s; }
-    #mensaje.visible #mensaje-texto p:nth-child(2) { animation-delay: 1.05s; }
-    #mensaje.visible #mensaje-texto p:nth-child(3) { animation-delay: 1.85s; }
-    #mensaje.visible #mensaje-texto p:nth-child(4) { animation-delay: 2.75s; }
-    #mensaje.visible #mensaje-texto p:nth-child(5) { animation-delay: 3.65s; }
-    #mensaje.visible #mensaje-texto p:nth-child(6) { animation-delay: 4.5s; }
-
-    @keyframes aparecer-linea {
-      to {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      #video,
-      #video-final,
-      #mensaje,
-      #regalo,
-      #destello,
-      .regalo-escena,
-      .tapa-grupo,
-      .luz-interior,
-      #mensaje-texto p {
-        transition: none;
-        animation-duration: 0.01ms !important;
-        animation-delay: 0s !important;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <video id="video" src="https://pub-1942ee7a3cb84662b77f526ee1aec5f7.r2.dev/copy_14996F5A-7A8B-49CC-8E0A-882B380167D3.mov" loop autoplay muted playsinline></video>
+  <!-- 1. Vídeo inicial (landing) -->
+  <video id="video-landing" src="https://pub-1942ee7a3cb84662b77f526ee1aec5f7.r2.dev/copy_14996F5A-7A8B-49CC-8E0A-882B380167D3.mov" loop autoplay muted playsinline></video>
+
+  <!-- 2. Vídeo del minijuego (yo phone linging) -->
+  <video id="video-juego" loop muted playsinline></video>
+
+  <!-- 3. Vídeo final -->
   <video id="video-final" loop muted playsinline></video>
+
+  <!-- Canvas único para chispas, confeti y popups -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Destello dorado -->
   <div id="destello" aria-hidden="true"></div>
 
-  <button id="regalo" type="button" aria-label="打开礼物">
-    <span class="regalo-escena" aria-hidden="true">
-      <span class="luz-interior"></span>
-      <span class="caja"></span>
-      <span class="tapa-grupo">
-        <span class="tapa"></span>
-        <span class="lazo"></span>
-      </span>
-    </span>
-  </button>
+  <!-- Capa del minijuego (oculta hasta pulsar el landing) -->
+  <div id="juego-overlay" style="display: none;" aria-hidden="true">
+    <div id="juego-hud">
+      <p id="juego-titulo">疯狂点击礼物，让它爆炸！</p>
+      <div id="juego-progreso">0 / 30</div>
+      <div id="barra-energia"><div id="barra-relleno"></div></div>
+    </div>
 
+    <div id="escena-wrapper">
+      <div id="aura-anillo" aria-hidden="true"></div>
+      <button id="regalo-juego" type="button" aria-label="点击打开礼物">
+        <span class="regalo-escena" aria-hidden="true">
+          <span class="luz-interior"></span>
+          <span class="sombra-suelo"></span>
+          <span class="caja"></span>
+          <span class="tapa-grupo">
+            <span class="tapa"></span>
+            <span class="lazo"></span>
+          </span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Carta y mensaje final -->
   <div id="mensaje" aria-hidden="true">
     <div id="mensaje-texto" lang="zh">
       <p>亲爱的博乐：</p>
@@ -396,123 +59,6 @@
     </div>
   </div>
 
-  <script>
-    function lanzarParticulas() {
-      const colores = ['#ffe08a', '#fff4c2', '#ff8b94', '#ffd166', '#ffffff'];
-      const cantidad = 34;
-
-      for (let i = 0; i < cantidad; i++) {
-        const p = document.createElement('span');
-        p.className = 'particula';
-        const angulo = (Math.PI * 2 * i) / cantidad + (Math.random() - 0.5) * 0.25;
-        const distancia = 120 + Math.random() * 240;
-        const dx = Math.cos(angulo) * distancia;
-        const dy = Math.sin(angulo) * distancia - 40;
-        const tamano = 5 + Math.random() * 7;
-
-        p.style.setProperty('--dx', `${dx}px`);
-        p.style.setProperty('--dy', `${dy}px`);
-        p.style.setProperty('--dur', `${0.85 + Math.random() * 0.55}s`);
-        p.style.width = `${tamano}px`;
-        p.style.height = `${tamano}px`;
-        p.style.background = colores[i % colores.length];
-
-        document.body.appendChild(p);
-        window.setTimeout(() => p.remove(), 1500);
-      }
-    }
-
-    function reproducirSonidoApertura(retrasoSegundos) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-
-      const audio = new AudioCtx();
-      audio.resume().then(() => {
-        const inicio = audio.currentTime + retrasoSegundos;
-
-        // Suave "whoosh" cuando salta la tapa
-        const whoosh = audio.createOscillator();
-        const gWhoosh = audio.createGain();
-        whoosh.type = 'sine';
-        whoosh.frequency.setValueAtTime(220, inicio);
-        whoosh.frequency.exponentialRampToValueAtTime(620, inicio + 0.28);
-        gWhoosh.gain.setValueAtTime(0.001, inicio);
-        gWhoosh.gain.exponentialRampToValueAtTime(0.12, inicio + 0.05);
-        gWhoosh.gain.exponentialRampToValueAtTime(0.001, inicio + 0.35);
-        whoosh.connect(gWhoosh).connect(audio.destination);
-        whoosh.start(inicio);
-        whoosh.stop(inicio + 0.36);
-
-        // Acorde brillante (campanita)
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-          const osc = audio.createOscillator();
-          const gain = audio.createGain();
-          const t = inicio + 0.08 + idx * 0.06;
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.001, t);
-          gain.gain.exponentialRampToValueAtTime(0.07, t + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
-          osc.connect(gain).connect(audio.destination);
-          osc.start(t);
-          osc.stop(t + 1.15);
-        });
-
-        window.setTimeout(() => audio.close(), (retrasoSegundos + 1.5) * 1000);
-      }).catch(error => {
-        console.error('No se pudo reproducir el sonido de apertura:', error);
-      });
-    }
-
-    document.addEventListener('click', () => {
-      const videoIntro = document.getElementById('video');
-      const videoFinal = document.getElementById('video-final');
-      const botonRegalo = document.getElementById('regalo');
-      const destello = document.getElementById('destello');
-      const mensaje = document.getElementById('mensaje');
-
-      // Desenfoca el vídeo inicial y muestra la caja
-      videoIntro.classList.add('desenfocado');
-      botonRegalo.disabled = true;
-      botonRegalo.classList.add('aparecer');
-
-      // Precarga el segundo vídeo en silencio
-      videoFinal.src = 'https://pub-1942ee7a3cb84662b77f526ee1aec5f7.r2.dev/%F0%9D%98%B8%F0%9D%98%B0%20%F0%9D%98%A2%F0%9D%98%AA%20%F0%9D%98%AF%F0%9D%98%AA%20-%20%F0%9D%98%B4%F0%9D%98%A9%F0%9D%98%A2%F0%9D%98%AF%F0%9D%98%A8%F0%9D%98%A9%F0%9D%98%A2%F0%9D%98%AA%20%F0%9D%98%A4%F0%9D%98%B3%F0%9D%98%A2%F0%9D%98%A3%20(%E6%88%91%E6%84%9B%E4%BD%A0%20-%20%E4%B8%8A%E6%B5%B7%E8%9F%B9)%20(%F0%9D%98%B4%F0%9D%98%B1%F0%9D%98%A6%F0%9D%98%A5%20%F0%9D%98%B6%F0%9D%98%B1)%20%20%F0%9D%98%B5%F0%9D%98%AA%F0%9D%98%AC%F0%9D%98%B5%F0%9D%98%B0%F0%9D%98%AC%20%F0%9D%98%B4%F0%9D%98%B0%F0%9D%98%AF%F0%9D%98%A8%20%F0%9D%98%B9%20%F0%9D%98%B4%F0%9D%98%B6%F0%9D%98%AF%F0%9D%98%A2%F0%9D%98%B0%F0%9D%98%B0%F0%9D%98%AC%F0%9D%98%A2%F0%9D%98%AE%F0%9D%98%AA%20%F0%9D%98%B4%F0%9D%98%A9%F0%9D%98%AA%F0%9D%98%B3%F0%9D%98%B0%F0%9D%98%AC%F0%9D%98%B0%20%F0%9D%98%A5%F0%9D%98%A2%F0%9D%98%AF%F0%9D%98%A4%F0%9D%98%A6%20-%20calcif3r.%20(720p%2C%20h264).mp4';
-      videoFinal.load();
-      videoFinal.muted = true;
-      videoFinal.play().catch(error => {
-        console.error('No se pudo preparar el segundo vídeo:', error);
-      });
-
-      const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const esperaApertura = movimientoReducido ? 50 : 650;
-      const retrasoSonidoSeg = (esperaApertura + 480) / 1000;
-
-      // 1. La caja tiembla y luego salta la tapa
-      window.setTimeout(() => {
-        botonRegalo.classList.add('abriendo');
-        reproducirSonidoApertura(movimientoReducido ? 0 : retrasoSonidoSeg);
-      }, esperaApertura);
-
-      // 2. Justo cuando se abre la tapa: destello + partículas + cambio de vídeo
-      window.setTimeout(() => {
-        if (!movimientoReducido) {
-          lanzarParticulas();
-          destello.classList.add('activo');
-        }
-
-        botonRegalo.classList.add('salir');
-        videoIntro.pause();
-        videoIntro.classList.add('oculto');
-
-        videoFinal.muted = false;
-        videoFinal.classList.add('visible');
-
-        mensaje.classList.add('visible');
-        mensaje.setAttribute('aria-hidden', 'false');
-      }, movimientoReducido ? 100 : esperaApertura + 540);
-    }, { once: true });
-  </script>
-
+  <script src="script.js"></script>
 </body>
 </html>
