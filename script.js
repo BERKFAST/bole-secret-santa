@@ -1,11 +1,12 @@
-const META_TOQUES = 30;
+const META_TOQUES = 10;
 let toques = 0;
-let fase = 'landing'; // 'landing' -> 'juego' -> 'final'
+let fase = 'landing'; // 'landing' -> 'juego' -> 'final' -> 'secreto'
 let audioCtx = null;
 
 const videoLanding = document.getElementById('video-landing');
 const videoJuego = document.getElementById('video-juego');
 const videoFinal = document.getElementById('video-final');
+const videoSecreto = document.getElementById('video-secreto');
 const juegoOverlay = document.getElementById('juego-overlay');
 const botonRegalo = document.getElementById('regalo-juego');
 const escenaRegalo = botonRegalo.querySelector('.regalo-escena');
@@ -16,10 +17,16 @@ const barraRelleno = document.getElementById('barra-relleno');
 const destello = document.getElementById('destello');
 const mensaje = document.getElementById('mensaje');
 
+const btnAdivina = document.getElementById('btn-adivina');
+const formAdivina = document.getElementById('form-adivina');
+const inputNombre = document.getElementById('input-nombre');
+const errorNombre = document.getElementById('error-nombre');
+
 const URL_VIDEO_JUEGO = 'https://pub-1942ee7a3cb84662b77f526ee1aec5f7.r2.dev/yo%20phone%20linging%20-%20m1s3n%20(720p%2C%20h264)%20(1).mp4';
 const URL_VIDEO_FINAL = 'https://pub-1942ee7a3cb84662b77f526ee1aec5f7.r2.dev/%F0%9D%98%B8%F0%9D%98%B0%20%F0%9D%98%A2%F0%9D%98%AA%20%F0%9D%98%AF%F0%9D%98%AA%20-%20%F0%9D%98%B4%F0%9D%98%A9%F0%9D%98%A2%F0%9D%98%AF%F0%9D%98%A8%F0%9D%98%A9%F0%9D%98%A2%F0%9D%98%AA%20%F0%9D%98%A4%F0%9D%98%B3%F0%9D%98%A2%F0%9D%98%A3%20(%E6%88%91%E6%84%9B%E4%BD%A0%20-%20%E4%B8%8A%E6%B5%B7%E8%9F%B9)%20(%F0%9D%98%B4%F0%9D%98%B1%F0%9D%98%A6%F0%9D%98%A5%20%F0%9D%98%B6%F0%9D%98%B1)%20%20%F0%9D%98%B5%F0%9D%98%AA%F0%9D%98%AC%F0%9D%98%B5%F0%9D%98%B0%F0%9D%98%AC%20%F0%9D%98%B4%F0%9D%98%B0%F0%9D%98%AF%F0%9D%98%A8%20%F0%9D%98%B9%20%F0%9D%98%B4%F0%9D%98%B6%F0%9D%98%AF%F0%9D%98%A2%F0%9D%98%B0%F0%9D%98%B0%F0%9D%98%AC%F0%9D%98%A2%F0%9D%98%AE%F0%9D%98%AA%20%F0%9D%98%B4%F0%9D%98%A9%F0%9D%98%AA%F0%9D%98%B3%F0%9D%98%B0%F0%9D%98%AC%F0%9D%98%B0%20%F0%9D%98%A5%F0%9D%98%A2%F0%9D%98%AF%F0%9D%98%A4%F0%9D%98%A6%20-%20calcif3r.%20(720p%2C%20h264).mp4';
+const URL_VIDEO_SECRETO = 'https://pub-1942ee7a3cb84662b77f526ee1aec5f7.r2.dev/copy_757AA992-B6E2-46BD-B085-F186C13B7286.mov';
 
-/* --- Motor de partículas y textos en Canvas (60+ FPS) --- */
+/* --- Motor de partículas y textos en Canvas --- */
 const canvas = document.getElementById('fx-canvas');
 const ctx = canvas.getContext('2d');
 let ancho = 0;
@@ -154,7 +161,7 @@ function emitirTexto(x, y, texto, color = '#ffe08a', tam = 24) {
   iniciarBucleFX();
 }
 
-/* --- Audio reutilizable (sin lag) --- */
+/* --- Audio reutilizable --- */
 function obtenerAudio() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
@@ -219,7 +226,6 @@ videoLanding.addEventListener('pointerdown', () => {
   if (fase !== 'landing') return;
   fase = 'juego';
 
-  // Desbloquea el audio único una sola vez
   obtenerAudio();
 
   videoJuego.src = URL_VIDEO_JUEGO;
@@ -237,14 +243,13 @@ videoLanding.addEventListener('pointerdown', () => {
     juegoOverlay.setAttribute('aria-hidden', 'false');
   });
 
-  // Precarga el vídeo final en silencio
   videoFinal.src = URL_VIDEO_FINAL;
   videoFinal.load();
   videoFinal.muted = true;
   videoFinal.play().catch(() => {});
 }, { once: true });
 
-/* --- Paso 2 -> Paso 3: Explosión -> Final --- */
+/* --- Paso 2 -> Paso 3: Explosión -> Carta --- */
 function explotarRegalo() {
   fase = 'final';
   botonRegalo.classList.add('bloqueado');
@@ -252,7 +257,6 @@ function explotarRegalo() {
 
   reproducirSonidoExplosion();
 
-  // Vibración corta antes de explotar
   escenaRegalo.animate([
     { transform: 'scale(1, 1) rotate(0deg)' },
     { transform: 'scale(1.1, 0.9) rotate(-8deg)' },
@@ -272,7 +276,6 @@ function explotarRegalo() {
     emitirTexto(cx, cy - 30, 'BOOM!', '#fff4c2', 38);
     destello.classList.add('activo');
 
-    // Ligero screen shake
     juegoOverlay.animate([
       { transform: 'translate(0, 0)' },
       { transform: 'translate(-8px, 6px)' },
@@ -289,6 +292,10 @@ function explotarRegalo() {
 
     mensaje.classList.add('visible');
     mensaje.setAttribute('aria-hidden', 'false');
+
+    // Precarga el vídeo secreto en segundo plano
+    videoSecreto.src = URL_VIDEO_SECRETO;
+    videoSecreto.load();
   }, 280);
 }
 
@@ -303,12 +310,10 @@ botonRegalo.addEventListener('pointerdown', (e) => {
   progresoTexto.textContent = `${toques} / ${META_TOQUES}`;
   barraRelleno.style.width = `${progreso * 100}%`;
 
-  // Escala y brillo progresivos
   botonRegalo.style.setProperty('--escala', (1 + progreso * 0.32).toFixed(2));
   botonRegalo.style.setProperty('--brillo', (0.35 + progreso * 1.1).toFixed(2));
   botonRegalo.style.setProperty('--brillo-opacidad', (progreso * 0.95).toFixed(2));
 
-  // Punch suave con Web Animations API (cero reflow)
   const fuerza = 5 + toques * 1.1;
   escenaRegalo.animate([
     { transform: 'scale(1, 1) rotate(0deg)' },
@@ -317,7 +322,6 @@ botonRegalo.addEventListener('pointerdown', (e) => {
     { transform: 'scale(1, 1) rotate(0deg)' }
   ], { duration: 190, easing: 'ease-out' });
 
-  // Onda de energía alrededor del regalo
   auraAnillo.animate([
     { opacity: 0.85, transform: 'scale(0.7)' },
     { opacity: 0, transform: `scale(${1.2 + progreso * 0.5})` }
@@ -330,5 +334,45 @@ botonRegalo.addEventListener('pointerdown', (e) => {
 
   if (toques >= META_TOQUES) {
     explotarRegalo();
+  }
+});
+
+/* --- Paso 3 -> Paso 4: "猜猜我是谁" -> Vídeo secreto --- */
+btnAdivina.addEventListener('click', () => {
+  btnAdivina.style.display = 'none';
+  formAdivina.style.display = 'flex';
+  inputNombre.focus();
+});
+
+formAdivina.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const respuesta = inputNombre.value.trim().toLowerCase();
+
+  if (respuesta === 'james') {
+    fase = 'secreto';
+    errorNombre.textContent = '';
+
+    // Oculta la carta y el vídeo anterior
+    mensaje.classList.add('oculto');
+    mensaje.setAttribute('aria-hidden', 'true');
+    videoFinal.pause();
+    videoFinal.classList.add('oculto');
+
+    // Muestra y reproduce el vídeo secreto con sonido
+    videoSecreto.muted = false;
+    videoSecreto.classList.add('visible');
+    videoSecreto.play().catch(() => {});
+
+    emitirChispas(window.innerWidth / 2, window.innerHeight / 2, 50, true);
+  } else {
+    errorNombre.textContent = '不对哦，再猜一次！';
+    inputNombre.animate([
+      { transform: 'translateX(0)' },
+      { transform: 'translateX(-8px)' },
+      { transform: 'translateX(8px)' },
+      { transform: 'translateX(-5px)' },
+      { transform: 'translateX(0)' }
+    ], { duration: 260 });
+    inputNombre.focus();
   }
 });

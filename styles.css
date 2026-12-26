@@ -18,7 +18,8 @@ body {
 
 #video-landing,
 #video-juego,
-#video-final {
+#video-final,
+#video-secreto {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -59,6 +60,21 @@ body {
 
 #video-final.visible {
   opacity: 1;
+}
+
+#video-final.oculto {
+  opacity: 0;
+}
+
+#video-secreto {
+  z-index: 8;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#video-secreto.visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* Canvas de partículas a pantalla completa */
@@ -199,7 +215,6 @@ body {
   will-change: transform;
 }
 
-/* Sombra ligera en el suelo (sin usar filter: drop-shadow) */
 .sombra-suelo {
   position: absolute;
   bottom: -10px;
@@ -358,6 +373,12 @@ body {
 
 #mensaje.visible {
   opacity: 1;
+  pointer-events: auto;
+}
+
+#mensaje.oculto {
+  opacity: 0;
+  pointer-events: none;
 }
 
 #mensaje-texto {
@@ -369,26 +390,102 @@ body {
   text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
 }
 
-#mensaje-texto p {
+#mensaje-texto > p {
   margin: 0 0 1.15em;
   opacity: 0;
   transform: translateY(14px);
 }
 
-#mensaje.visible #mensaje-texto p {
+#mensaje.visible #mensaje-texto > p {
   animation: aparecer-linea 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-#mensaje.visible #mensaje-texto p:nth-child(1) { animation-delay: 0.25s; }
-#mensaje.visible #mensaje-texto p:nth-child(2) { animation-delay: 1.0s; }
-#mensaje.visible #mensaje-texto p:nth-child(3) { animation-delay: 1.75s; }
-#mensaje.visible #mensaje-texto p:nth-child(4) { animation-delay: 2.6s; }
-#mensaje.visible #mensaje-texto p:nth-child(5) { animation-delay: 3.45s; }
-#mensaje.visible #mensaje-texto p:nth-child(6) { animation-delay: 4.3s; }
+#mensaje.visible #mensaje-texto > p:nth-child(1) { animation-delay: 0.25s; }
+#mensaje.visible #mensaje-texto > p:nth-child(2) { animation-delay: 1.0s; }
+#mensaje.visible #mensaje-texto > p:nth-child(3) { animation-delay: 1.75s; }
+#mensaje.visible #mensaje-texto > p:nth-child(4) { animation-delay: 2.6s; }
+#mensaje.visible #mensaje-texto > p:nth-child(5) { animation-delay: 3.45s; }
+#mensaje.visible #mensaje-texto > p:nth-child(6) { animation-delay: 4.3s; }
+
+/* Botón y formulario "猜猜我是谁" */
+#adivina-zona {
+  margin-top: 28px;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+
+#mensaje.visible #adivina-zona {
+  animation: aparecer-linea 0.8s cubic-bezier(0.22, 1, 0.36, 1) 5.1s forwards;
+}
+
+#btn-adivina,
+#btn-confirmar {
+  appearance: none;
+  border: 1.5px solid rgba(255, 224, 138, 0.85);
+  border-radius: 999px;
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #d8434a, #a82027);
+  color: #fff8df;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+#btn-adivina:hover,
+#btn-confirmar:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+#btn-adivina:active,
+#btn-confirmar:active {
+  transform: scale(0.96);
+}
+
+#form-adivina {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#input-nombre {
+  width: min(220px, 65vw);
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 224, 138, 0.75);
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  text-align: center;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#input-nombre::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+#error-nombre {
+  width: 100%;
+  min-height: 1.3em;
+  margin: 4px 0 0;
+  color: #ffb4b4;
+  font-size: 0.92rem;
+}
 
 @keyframes aparecer-linea {
   to {
     opacity: 1;
     transform: translateY(0);
+    pointer-events: auto;
   }
 }

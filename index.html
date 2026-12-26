@@ -14,8 +14,11 @@
   <!-- 2. Vídeo del minijuego (yo phone linging) -->
   <video id="video-juego" loop muted playsinline></video>
 
-  <!-- 3. Vídeo final -->
+  <!-- 3. Vídeo de fondo de la carta -->
   <video id="video-final" loop muted playsinline></video>
+
+  <!-- 4. Vídeo secreto (se desbloquea al escribir "James") -->
+  <video id="video-secreto" loop playsinline></video>
 
   <!-- Canvas único para chispas, confeti y popups -->
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
@@ -27,7 +30,7 @@
   <div id="juego-overlay" style="display: none;" aria-hidden="true">
     <div id="juego-hud">
       <p id="juego-titulo">疯狂点击礼物，让它爆炸！</p>
-      <div id="juego-progreso">0 / 30</div>
+      <div id="juego-progreso">0 / 10</div>
       <div id="barra-energia"><div id="barra-relleno"></div></div>
     </div>
 
@@ -47,7 +50,7 @@
     </div>
   </div>
 
-  <!-- Carta y mensaje final -->
+  <!-- Carta y mensaje final + botón "猜猜我是谁" -->
   <div id="mensaje" aria-hidden="true">
     <div id="mensaje-texto" lang="zh">
       <p>亲爱的博乐：</p>
@@ -56,6 +59,17 @@
       <p>希望你在接下来的日子里，无论遇到什么挑战都能顺利度过，所求皆如愿，所行皆坦途，每天都能开心快乐、心想事成！</p>
       <p>祝你一切安好，永远幸福！</p>
       <p>你的朋友</p>
+
+      <!-- Zona interactiva que aparece al terminar el texto -->
+      <div id="adivina-zona">
+        <button id="btn-adivina" type="button">猜猜我是谁</button>
+
+        <form id="form-adivina" style="display: none;" autocomplete="off">
+          <input id="input-nombre" type="text" placeholder="输入我的名字..." aria-label="输入我的名字">
+          <button id="btn-confirmar" type="submit">确认</button>
+          <p id="error-nombre" aria-live="polite"></p>
+        </form>
+      </div>
     </div>
   </div>
 
