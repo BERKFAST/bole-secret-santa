@@ -3,10 +3,20 @@ let toques = 0;
 let fase = 'landing'; // 'landing' -> 'juego' -> 'final' -> 'secreto'
 let audioCtx = null;
 
-const videoLanding = document.getElementById('video-landing');
-const videoJuego = document.getElementById('video-juego');
-const videoFinal = document.getElementById('video-final');
-const videoSecreto = document.getElementById('video-secreto');
+function obtenerStage(id) {
+  const el = document.getElementById(id);
+  return {
+    el,
+    bg: el.querySelector('.video-bg'),
+    fg: el.querySelector('.video-fg')
+  };
+}
+
+const stageLanding = obtenerStage('stage-landing');
+const stageJuego = obtenerStage('stage-juego');
+const stageFinal = obtenerStage('stage-final');
+const stageSecreto = obtenerStage('stage-secreto');
+
 const juegoOverlay = document.getElementById('juego-overlay');
 const botonRegalo = document.getElementById('regalo-juego');
 const escenaRegalo = botonRegalo.querySelector('.regalo-escena');
@@ -25,6 +35,42 @@ const errorNombre = document.getElementById('error-nombre');
 const URL_VIDEO_JUEGO = 'https://pub-1942ee7a3cb84662b77f526ee1aec5f7.r2.dev/yo%20phone%20linging%20-%20m1s3n%20(720p%2C%20h264)%20(1).mp4';
 const URL_VIDEO_FINAL = 'https://pub-1942ee7a3cb84662b77f526ee1aec5f7.r2.dev/%F0%9D%98%B8%F0%9D%98%B0%20%F0%9D%98%A2%F0%9D%98%AA%20%F0%9D%98%AF%F0%9D%98%AA%20-%20%F0%9D%98%B4%F0%9D%98%A9%F0%9D%98%A2%F0%9D%98%AF%F0%9D%98%A8%F0%9D%98%A9%F0%9D%98%A2%F0%9D%98%AA%20%F0%9D%98%A4%F0%9D%98%B3%F0%9D%98%A2%F0%9D%98%A3%20(%E6%88%91%E6%84%9B%E4%BD%A0%20-%20%E4%B8%8A%E6%B5%B7%E8%9F%B9)%20(%F0%9D%98%B4%F0%9D%98%B1%F0%9D%98%A6%F0%9D%98%A5%20%F0%9D%98%B6%F0%9D%98%B1)%20%20%F0%9D%98%B5%F0%9D%98%AA%F0%9D%98%AC%F0%9D%98%B5%F0%9D%98%B0%F0%9D%98%AC%20%F0%9D%98%B4%F0%9D%98%B0%F0%9D%98%AF%F0%9D%98%A8%20%F0%9D%98%B9%20%F0%9D%98%B4%F0%9D%98%B6%F0%9D%98%AF%F0%9D%98%A2%F0%9D%98%B0%F0%9D%98%B0%F0%9D%98%AC%F0%9D%98%A2%F0%9D%98%AE%F0%9D%98%AA%20%F0%9D%98%B4%F0%9D%98%A9%F0%9D%98%AA%F0%9D%98%B3%F0%9D%98%B0%F0%9D%98%AC%F0%9D%98%B0%20%F0%9D%98%A5%F0%9D%98%A2%F0%9D%98%AF%F0%9D%98%A4%F0%9D%98%A6%20-%20calcif3r.%20(720p%2C%20h264).mp4';
 const URL_VIDEO_SECRETO = 'https://pub-1942ee7a3cb84662b77f526ee1aec5f7.r2.dev/copy_757AA992-B6E2-46BD-B085-F186C13B7286.mov';
+
+/* --- Controladores para sincronizar cada vídeo principal y su fondo borroso --- */
+function cargarStage(stage, url) {
+  if (stage.fg.getAttribute('src') !== url) {
+    stage.bg.src = url;
+    stage.fg.src = url;
+    stage.bg.load();
+    stage.fg.load();
+  }
+}
+
+function reproducirStage(stage, muted) {
+  stage.bg.muted = true;
+  stage.fg.muted = muted;
+  stage.bg.currentTime = stage.fg.currentTime || 0;
+  stage.el.classList.remove('oculto');
+  stage.el.classList.add('visible');
+  stage.bg.play().catch(() => {});
+  stage.fg.play().catch(() => {});
+}
+
+function pausarStage(stage) {
+  stage.bg.pause();
+  stage.fg.pause();
+  stage.el.classList.remove('visible');
+  stage.el.classList.add('oculto');
+}
+
+// Mantener el fondo borroso alineado con el vídeo principal si uno tarda más en cargar
+[stageLanding, stageJuego, stageFinal, stageSecreto].forEach((stage) => {
+  stage.fg.addEventListener('timeupdate', () => {
+    if (Math.abs(stage.bg.currentTime - stage.fg.currentTime) > 0.35) {
+      stage.bg.currentTime = stage.fg.currentTime;
+    }
+  });
+});
 
 /* --- Motor de partículas y textos en Canvas --- */
 const canvas = document.getElementById('fx-canvas');
@@ -222,20 +268,16 @@ function reproducirSonidoExplosion() {
 }
 
 /* --- Paso 1 -> Paso 2: Landing -> Minijuego --- */
-videoLanding.addEventListener('pointerdown', () => {
+stageLanding.el.addEventListener('pointerdown', () => {
   if (fase !== 'landing') return;
   fase = 'juego';
 
   obtenerAudio();
 
-  videoJuego.src = URL_VIDEO_JUEGO;
-  videoJuego.load();
-  videoJuego.muted = false;
-  videoJuego.classList.add('visible');
-  videoJuego.play().catch(() => {});
+  cargarStage(stageJuego, URL_VIDEO_JUEGO);
+  reproducirStage(stageJuego, false);
 
-  videoLanding.pause();
-  videoLanding.classList.add('oculto');
+  pausarStage(stageLanding);
 
   juegoOverlay.style.display = 'flex';
   requestAnimationFrame(() => {
@@ -243,10 +285,8 @@ videoLanding.addEventListener('pointerdown', () => {
     juegoOverlay.setAttribute('aria-hidden', 'false');
   });
 
-  videoFinal.src = URL_VIDEO_FINAL;
-  videoFinal.load();
-  videoFinal.muted = true;
-  videoFinal.play().catch(() => {});
+  // Precargar el siguiente vídeo en silencio
+  cargarStage(stageFinal, URL_VIDEO_FINAL);
 }, { once: true });
 
 /* --- Paso 2 -> Paso 3: Explosión -> Carta --- */
@@ -284,18 +324,15 @@ function explotarRegalo() {
     ], { duration: 240 });
 
     juegoOverlay.classList.add('salir');
-    videoJuego.pause();
-    videoJuego.classList.add('oculto');
+    pausarStage(stageJuego);
 
-    videoFinal.muted = false;
-    videoFinal.classList.add('visible');
+    reproducirStage(stageFinal, false);
 
     mensaje.classList.add('visible');
     mensaje.setAttribute('aria-hidden', 'false');
 
     // Precarga el vídeo secreto en segundo plano
-    videoSecreto.src = URL_VIDEO_SECRETO;
-    videoSecreto.load();
+    cargarStage(stageSecreto, URL_VIDEO_SECRETO);
   }, 280);
 }
 
@@ -352,16 +389,11 @@ formAdivina.addEventListener('submit', (e) => {
     fase = 'secreto';
     errorNombre.textContent = '';
 
-    // Oculta la carta y el vídeo anterior
     mensaje.classList.add('oculto');
     mensaje.setAttribute('aria-hidden', 'true');
-    videoFinal.pause();
-    videoFinal.classList.add('oculto');
+    pausarStage(stageFinal);
 
-    // Muestra y reproduce el vídeo secreto con sonido
-    videoSecreto.muted = false;
-    videoSecreto.classList.add('visible');
-    videoSecreto.play().catch(() => {});
+    reproducirStage(stageSecreto, false);
 
     emitirChispas(window.innerWidth / 2, window.innerHeight / 2, 50, true);
   } else {

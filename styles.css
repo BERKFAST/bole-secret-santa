@@ -16,65 +16,69 @@ body {
   touch-action: manipulation;
 }
 
-#video-landing,
-#video-juego,
-#video-final,
-#video-secreto {
+/* Contenedor adaptable para cada vídeo (fondo borroso + vídeo completo) */
+.video-stage {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   height: 100dvh;
-  object-fit: cover;
+  overflow: hidden;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
   transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
 
-#video-landing {
+.video-stage.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.video-stage.oculto {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Duplicado agrandado y borroso para rellenar huecos */
+.video-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.12);
+  filter: blur(26px) brightness(0.58) saturate(1.15);
+  pointer-events: none;
+}
+
+/* Vídeo principal ajustado entero a la pantalla */
+.video-fg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Capas por orden */
+#stage-landing {
   z-index: 2;
   cursor: pointer;
 }
 
-#video-landing.oculto {
-  opacity: 0;
-  pointer-events: none;
-}
-
-#video-juego {
+#stage-juego {
   z-index: 1;
-  opacity: 0;
 }
 
-#video-juego.visible {
-  opacity: 1;
-}
-
-#video-juego.oculto {
-  opacity: 0;
-}
-
-#video-final {
+#stage-final {
   z-index: 0;
-  opacity: 0;
 }
 
-#video-final.visible {
-  opacity: 1;
-}
-
-#video-final.oculto {
-  opacity: 0;
-}
-
-#video-secreto {
+#stage-secreto {
   z-index: 8;
-  opacity: 0;
-  pointer-events: none;
-}
-
-#video-secreto.visible {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 /* Canvas de partículas a pantalla completa */
@@ -116,9 +120,10 @@ body {
 /* HUD */
 #juego-hud {
   position: fixed;
-  top: 28px;
+  top: clamp(16px, 4vh, 28px);
   left: 50%;
   transform: translateX(-50%);
+  width: min(92vw, 420px);
   text-align: center;
   color: #fff;
   pointer-events: none;
@@ -169,12 +174,13 @@ body {
   transition: width 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Contenedor de la caja + anillo de aura */
+/* Contenedor de la caja + anillo de aura (adaptable con clamp) */
 #escena-wrapper {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  transform: scale(clamp(0.75, min(100vw / 420px, 100dvh / 640px), 1.15));
 }
 
 #aura-anillo {
@@ -362,8 +368,8 @@ body {
   align-items: center;
   justify-content: center;
   overflow-y: auto;
-  padding: 32px 24px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.62));
+  padding: clamp(20px, 5vw, 36px) clamp(16px, 5vw, 28px);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.66));
   color: #fff;
   text-align: center;
   opacity: 0;
@@ -384,14 +390,14 @@ body {
 #mensaje-texto {
   width: min(760px, 100%);
   margin: auto;
-  font-size: clamp(1.05rem, 3.2vw, 1.55rem);
-  line-height: 1.95;
+  font-size: clamp(0.98rem, 3.2vw, 1.5rem);
+  line-height: 1.9;
   letter-spacing: 0.03em;
   text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
 }
 
 #mensaje-texto > p {
-  margin: 0 0 1.15em;
+  margin: 0 0 1em;
   opacity: 0;
   transform: translateY(14px);
 }
@@ -409,7 +415,7 @@ body {
 
 /* Botón y formulario "猜猜我是谁" */
 #adivina-zona {
-  margin-top: 28px;
+  margin-top: 24px;
   opacity: 0;
   transform: translateY(14px);
   pointer-events: none;
