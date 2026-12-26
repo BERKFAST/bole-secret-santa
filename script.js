@@ -1,4 +1,4 @@
-const META_TOQUES = 10;
+const META_TOQUES = 50;
 let toques = 0;
 let fase = 'landing'; // 'landing' -> 'juego' -> 'final' -> 'secreto'
 let audioCtx = null;
